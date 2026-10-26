@@ -1,0 +1,61 @@
+# ============================================================
+# Spring Boot / Maven - .gitignore
+# ============================================================
+
+# ----- Maven build output -----
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# ----- Compiled class files -----
+*.class
+
+# ----- JAR / WAR / EAR -----
+*.jar
+*.war
+*.ear
+*.nar
+
+# ----- Log files -----
+*.log
+logs/
+
+# ----- OS files -----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ----- IDE: IntelliJ IDEA -----
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# ----- IDE: Eclipse -----
+.project
+.classpath
+.settings/
+bin/
+
+# ----- IDE: VS Code -----
+.vscode/
+
+# ----- IDE: NetBeans -----
+nbproject/private/
+nbbuild/
+nbdist/
+.nb-gradle/
+
+# ----- Spring Boot: sensitive config files -----
+# Add your real secrets/env files here -- never push these!
+application-local.properties
+application-local.yml
+application-prod.properties
+application-prod.yml
+*.env
+.env
+
+# ----- Maven wrapper (keep the jar, ignore OS-specific scripts if generated) -----
+# mvnw and mvnw.cmd are safe to commit -- they help others build without Maven installed
