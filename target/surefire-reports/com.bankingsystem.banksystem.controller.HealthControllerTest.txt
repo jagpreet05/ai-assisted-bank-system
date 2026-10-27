@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: com.bankingsystem.banksystem.controller.HealthControllerTest
 -------------------------------------------------------------------------------
-Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.129 s -- in com.bankingsystem.banksystem.controller.HealthControllerTest
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.427 s -- in com.bankingsystem.banksystem.controller.HealthControllerTest

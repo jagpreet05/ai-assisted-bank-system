@@ -3,34 +3,29 @@ package com.bankingsystem.banksystem.controller;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/**
- * HealthControllerTest - Automated tests for GET /api/health.
- *
- * @WebMvcTest(HealthController.class)
- *   A "slice" test — it loads ONLY the Spring MVC layer (controllers, filters,
- *   converters) and NOT the full application context (no database, no services).
- *   This makes tests fast. The argument restricts loading to HealthController only.
- *
- * MockMvc
- *   Simulates HTTP requests in-memory without starting a real network server.
- *   You call perform() to fire a request, then chain andExpect() to assert
- *   the response status, headers, and body.
- *
- * @Autowired
- *   Spring injects the MockMvc bean into this field automatically.
- *   You never write "new MockMvc()" — Spring manages its lifecycle.
- */
+import com.bankingsystem.banksystem.security.CustomUserDetailsService;
+import com.bankingsystem.banksystem.security.JwtService;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+
 @WebMvcTest(HealthController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class HealthControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @MockitoBean
+    private JwtService jwtService;
+
+    @MockitoBean
+    private CustomUserDetailsService userDetailsService;
 
     /**
      * Test 1 - HTTP status is 200 OK.

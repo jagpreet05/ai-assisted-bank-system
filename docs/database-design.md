@@ -1,4 +1,4 @@
-﻿# Bank System — Database Design
+# Bank System — Database Design
 
 > **Status: planned — no tables or entities have been created yet.**
 > This document describes the intended relational schema for the MVP.
@@ -11,37 +11,40 @@
 1. [Entity-Relationship Overview](#1-entity-relationship-overview)
 2. [Table: `customers`](#2-table-customers)
 3. [Table: `accounts`](#3-table-accounts)
-4. [Relationship: one customer to many accounts](#4-relationship-one-customer-to-many-accounts)
-5. [Constraints and referential integrity](#5-constraints-and-referential-integrity)
-6. [Why DECIMAL for monetary values](#6-why-decimal-for-monetary-values)
-7. [Normalization rationale](#7-normalization-rationale)
-8. [Simulated onboarding — no real KYC](#8-simulated-onboarding--no-real-kyc)
-9. [MVP design decisions to revisit before scaling](#9-mvp-design-decisions-to-revisit-before-scaling)
+4. [Table: `transactions`](#4-table-transactions)
+5. [Relationship: Customers, Accounts, and Transactions](#5-relationship-customers-accounts-and-transactions)
+6. [Constraints and referential integrity](#6-constraints-and-referential-integrity)
+7. [Why DECIMAL for monetary values](#7-why-decimal-for-monetary-values)
+8. [Normalization rationale](#8-normalization-rationale)
+9. [Simulated onboarding — no real KYC](#9-simulated-onboarding--no-real-kyc)
+10. [MVP design decisions to revisit before scaling](#10-mvp-design-decisions-to-revisit-before-scaling)
 
 ---
 
 ## 1. Entity-Relationship Overview
 
 ```
-customers                          accounts
-──────────────────────────────     ──────────────────────────────────────
-customer_id   PK  BIGINT           account_id      PK  BIGINT
-full_name         VARCHAR(100)     customer_id     FK  BIGINT
-email             VARCHAR(255)     account_number      VARCHAR(20)
-password_hash     VARCHAR(255)     account_type        VARCHAR(20)
-phone             VARCHAR(20)      balance             DECIMAL(19,2)
-onboarding_status VARCHAR(20)      status              VARCHAR(20)
-created_at        TIMESTAMP        created_at          TIMESTAMP
-updated_at        TIMESTAMP        updated_at          TIMESTAMP
-       |
-       | 1
-       |
-       v N
-  (one customer may hold many accounts)
+customers                          accounts                              transactions
+──────────────────────────────     ──────────────────────────────────    ─────────────────────────────────────
+customer_id   PK  BIGINT           account_id      PK  BIGINT            transaction_id         PK  BIGINT
+full_name         VARCHAR(100)     customer_id     FK  BIGINT            transaction_reference  UQ  VARCHAR(64)
+email             VARCHAR(255)     account_number      VARCHAR(20)       source_account_id      FK  BIGINT
+password_hash     VARCHAR(255)     account_type        VARCHAR(20)       destination_account_id FK  BIGINT
+phone             VARCHAR(20)      balance             DECIMAL(19,2)     amount                     DECIMAL(19,2)
+onboarding_status VARCHAR(20)      status              VARCHAR(20)       status                     VARCHAR(20)
+role              VARCHAR(20)      created_at          TIMESTAMP         description                VARCHAR(255)
+created_at        TIMESTAMP        updated_at          TIMESTAMP         created_at                 TIMESTAMP
+updated_at        TIMESTAMP
+       |                                   ^                                     ^
+       | 1                                 | 1                                   | 1
+       |                                   | (source)                            | (destination)
+       v N                                 +───────────────── N ─────────────────+
+   (one customer holds many accounts)
 ```
 
 One `customers` row may be referenced by **zero or more** `accounts` rows.
 Each `accounts` row references exactly **one** `customers` row.
+Each `transactions` row references exactly **one** source `accounts` row and **one** destination `accounts` row.
 
 ---
 
@@ -57,6 +60,7 @@ Stores one record per registered user of the banking application.
 | `password_hash`     | `VARCHAR(255)` | NOT NULL                    | BCrypt hash only — plaintext never stored  |
 | `phone`             | `VARCHAR(20)`  | NULL allowed                | Optional contact number                    |
 | `onboarding_status` | `VARCHAR(20)`  | NOT NULL                    | See allowed values below                   |
+| `role`              | `VARCHAR(20)`  | NOT NULL, default 'CUSTOMER'| CUSTOMER or ADMIN                          |
 | `created_at`        | `TIMESTAMP`    | NOT NULL, default NOW()     | Set once on INSERT, never updated          |
 | `updated_at`        | `TIMESTAMP`    | NOT NULL, default NOW()     | Updated on every modification              |
 
@@ -107,11 +111,30 @@ Additional types (CURRENT, FIXED_DEPOSIT, etc.) can be introduced in later steps
 
 ---
 
-## 4. Relationship: one customer to many accounts
+## 4. Table: `transactions`
+
+Stores an immutable ledger record for every fund movement (transfer, welcome credit, or deposit).
+
+| Column                   | Type            | Constraints                 | Notes                                                    |
+|--------------------------|-----------------|-----------------------------|----------------------------------------------------------|
+| `transaction_id`         | `BIGINT`        | PRIMARY KEY, AUTO_INCREMENT | Surrogate key                                            |
+| `transaction_reference`  | `VARCHAR(64)`   | NOT NULL, UNIQUE            | Human/API reference (e.g. `TXN-...`, `WB-...`, `DEP-...`)|
+| `source_account_id`      | `BIGINT`        | NULL allowed, FOREIGN KEY   | References debited account; NULL for deposits/bonuses    |
+| `destination_account_id` | `BIGINT`        | NOT NULL, FOREIGN KEY       | References credited `accounts.account_id`                |
+| `amount`                 | `DECIMAL(19,2)` | NOT NULL, CHECK > 0         | Positive monetary amount in base currency                |
+| `status`                 | `VARCHAR(20)`   | NOT NULL                    | `SUCCESS` (or `FAILED`)                                  |
+| `transaction_type`       | `VARCHAR(20)`   | NOT NULL, default 'TRANSFER'| `TRANSFER`, `WELCOME_BONUS`, or `DEPOSIT`                |
+| `description`            | `VARCHAR(255)`  | NULL allowed                | Audit memo (e.g. "Welcome bonus credit")                 |
+| `created_at`             | `TIMESTAMP`     | NOT NULL, default NOW()     | Ledger transaction creation timestamp                    |
+
+---
+
+## 5. Relationship: Customers, Accounts, and Transactions
 
 ```
-customers.customer_id  ─────────────────────►  accounts.customer_id
-        (PK)                   1 : N FK               (FK, NOT NULL)
+customers.customer_id ─────(1:N)────► accounts.customer_id
+accounts.account_id   ─────(1:N)────► transactions.source_account_id
+accounts.account_id   ─────(1:N)────► transactions.destination_account_id
 ```
 
 - **Cardinality:** one-to-many (1:N).
