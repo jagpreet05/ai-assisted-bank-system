@@ -3,7 +3,27 @@
  * Injects JWT Bearer token automatically and normalizes error responses.
  */
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
+const BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+
+export const UNAUTHORIZED_EVENT = 'nexabank:unauthorized';
+
+/**
+ * Checks whether a JWT token is malformed or past its exp claim.
+ */
+export function isTokenExpired(token) {
+  if (!token || typeof token !== 'string') return true;
+  const parts = token.split('.');
+  if (parts.length !== 3) return true;
+  try {
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    const payload = JSON.parse(atob(padded));
+    if (typeof payload.exp !== 'number') return false;
+    return Date.now() >= payload.exp * 1000;
+  } catch {
+    return true;
+  }
+}
 
 /**
  * Retrieves the stored JWT token from localStorage.
@@ -38,7 +58,13 @@ export function setUserInfo(info) {
  */
 export function getUserInfo() {
   const raw = localStorage.getItem('nexabank_user');
-  return raw ? JSON.parse(raw) : null;
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    clearAuth();
+    return null;
+  }
 }
 
 /**
@@ -85,6 +111,10 @@ export async function apiFetch(path, options = {}) {
   }
 
   if (!response.ok) {
+    if (response.status === 401 && token && path !== '/api/auth/login') {
+      clearAuth();
+      window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+    }
     const error = new Error(
       body?.message || body?.error || `HTTP ${response.status}: ${response.statusText}`
     );

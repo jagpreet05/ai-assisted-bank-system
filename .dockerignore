@@ -1,0 +1,14 @@
+frontend/
+target/
+.git/
+.gitignore
+*.log
+logs/
+.env
+*.env
+**/application-local.*
+**/application-prod.*
+.idea/
+.vscode/
+docs/
+README.md

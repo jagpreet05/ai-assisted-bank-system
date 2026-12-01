@@ -95,4 +95,25 @@ class JwtServiceTest {
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("JWT signing secret is not configured");
     }
+
+    @Test
+    @DisplayName("Startup validation fails fast when JWT_SECRET is missing or shorter than 32 bytes")
+    void validateSigningKeyOnStartup_ThrowsOnMissingOrShortSecret() {
+        JwtService missingSecretService = new JwtService("", EXPIRATION_MS);
+        JwtService shortSecretService = new JwtService("too-short-secret", EXPIRATION_MS);
+
+        assertThatThrownBy(missingSecretService::validateSigningKeyOnStartup)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("JWT signing secret is not configured");
+
+        assertThatThrownBy(shortSecretService::validateSigningKeyOnStartup)
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("256 bits");
+    }
+
+    @Test
+    @DisplayName("Startup validation succeeds when JWT_SECRET is at least 32 bytes")
+    void validateSigningKeyOnStartup_SucceedsOnValidSecret() {
+        jwtService.validateSigningKeyOnStartup();
+    }
 }

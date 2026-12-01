@@ -1,7 +1,15 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { authApi } from '../api/auth.js';
 import { customersApi } from '../api/customers.js';
-import { setToken, getToken, clearAuth, setUserInfo, getUserInfo } from '../api/client.js';
+import {
+  setToken,
+  getToken,
+  clearAuth,
+  setUserInfo,
+  getUserInfo,
+  isTokenExpired,
+  UNAUTHORIZED_EVENT,
+} from '../api/client.js';
 
 const AuthContext = createContext(null);
 
@@ -9,14 +17,26 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);       // { customerId, email, role, onboardingStatus, fullName }
   const [loading, setLoading] = useState(true); // true while checking stored token
 
-  // Rehydrate session from localStorage on mount
+  // Rehydrate session from localStorage on mount and discard expired/malformed tokens
   useEffect(() => {
     const stored = getUserInfo();
     const token = getToken();
-    if (stored && token) {
+    if (stored && token && !isTokenExpired(token)) {
       setUser(stored);
+    } else if (stored || token) {
+      clearAuth();
     }
     setLoading(false);
+  }, []);
+
+  // Clear session state if an authenticated API request receives 401 Unauthorized
+  useEffect(() => {
+    const handleUnauthorized = () => {
+      clearAuth();
+      setUser(null);
+    };
+    window.addEventListener(UNAUTHORIZED_EVENT, handleUnauthorized);
+    return () => window.removeEventListener(UNAUTHORIZED_EVENT, handleUnauthorized);
   }, []);
 
   /**

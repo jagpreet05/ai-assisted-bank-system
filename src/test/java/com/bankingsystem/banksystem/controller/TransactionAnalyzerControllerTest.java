@@ -128,6 +128,19 @@ class TransactionAnalyzerControllerTest {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    @DisplayName("GET /api/analyzer/summary on IllegalStateException → 500 without leaking internal message")
+    void summary_IllegalState_Returns500GenericMessage() throws Exception {
+        when(analyzerService.getSpendingSummary(any(), any(), any()))
+                .thenThrow(new IllegalStateException("internal secret diagnostic detail"));
+
+        mockMvc.perform(get("/api/analyzer/summary")
+                        .with(user(customerPrincipal)))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.status").value(500))
+                .andExpect(jsonPath("$.message").value("An unexpected internal error occurred. Please contact support."));
+    }
+
     // =========================================================================
     // GET /api/analyzer/transactions
     // =========================================================================

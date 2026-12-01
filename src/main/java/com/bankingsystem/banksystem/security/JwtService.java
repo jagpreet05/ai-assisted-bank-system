@@ -9,6 +9,7 @@ import io.jsonwebtoken.MalformedJwtException;
 import io.jsonwebtoken.UnsupportedJwtException;
 import io.jsonwebtoken.security.Keys;
 import io.jsonwebtoken.security.SecurityException;
+import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
@@ -36,6 +37,14 @@ public class JwtService {
                       @Value("${jwt.expiration-ms:3600000}") long expirationMs) {
         this.secretString = secretString;
         this.expirationMs = expirationMs;
+    }
+
+    /**
+     * Fails fast on application startup when JWT_SECRET is missing or shorter than 256 bits.
+     */
+    @PostConstruct
+    void validateSigningKeyOnStartup() {
+        getSigningKey();
     }
 
     private SecretKey getSigningKey() {
