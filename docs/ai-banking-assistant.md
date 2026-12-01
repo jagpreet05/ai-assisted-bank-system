@@ -30,9 +30,9 @@ The AI Banking Assistant is a secure, read-only conversational banking advisor i
 
 ## 2. Hosted LLM Provider & Model Selection
 
-* **Provider**: Groq via OpenAI-compatible API (`https://api.groq.com/openai/v1`).
+* **Provider**: Groq via OpenAI-compatible API (`https://api.groq.com/openai`).
 * **Framework**: Spring AI (`org.springframework.ai:spring-ai-openai-spring-boot-starter:1.0.0-M6`) using `spring-ai-bom`.
-* **Model**: `llama-3.3-70b-versatile` (active Meta Llama 3.3 70B production model on Groq with high reasoning accuracy and low latency).
+* **Model**: `openai/gpt-oss-120b` (supported production open-weight model on Groq with high reasoning accuracy and low latency; configurable via `GROQ_MODEL`).
 * **Startup Safety Guarantee**: `spring.ai.openai.chat.enabled=false` prevents Spring Boot from demanding API credentials on application startup. Missing credentials or provider outages will never fail startup or break unrelated banking APIs (accounts, transfers, auth).
 
 ---
@@ -42,8 +42,9 @@ The AI Banking Assistant is a secure, read-only conversational banking advisor i
 | Variable / Property | Default | Description |
 |---------------------|---------|-------------|
 | `GROQ_API_KEY` | *(None / disabled)* | Secret API key obtained from [Groq Console](https://console.groq.com). |
-| `groq.base-url` | `https://api.groq.com/openai/v1` | Groq OpenAI-compatible base URL. |
-| `groq.model` | `llama-3.3-70b-versatile` | Model identifier on Groq. |
+| `groq.base-url` | `https://api.groq.com/openai` | Groq OpenAI-compatible base URL. |
+| `groq.completions-path` | `/v1/chat/completions` | Completions endpoint path. |
+| `groq.model` | `openai/gpt-oss-120b` | Model identifier on Groq. |
 | `groq.timeout-seconds` | `30` | Upstream HTTP timeout. |
 | `groq.max-tokens` | `1024` | Maximum output tokens per response. |
 | `groq.temperature` | `0.5` | Sampling temperature for balanced, factual responses. |
@@ -68,7 +69,7 @@ The AI Banking Assistant is a secure, read-only conversational banking advisor i
     },
     {
       "role": "assistant",
-      "content": "Hello! I am your Antigravity Bank AI Assistant. How can I help you today?"
+      "content": "Hello! I am your NexaBank AI Assistant. How can I help you today?"
     }
   ]
 }
@@ -82,7 +83,7 @@ The AI Banking Assistant is a secure, read-only conversational banking advisor i
 ```json
 {
   "reply": "Your SAVINGS account (100000000001) has an active balance of ₹1,500.00. Based on your recent spending analysis, you have spent ₹450.00 in the FOOD category this month.",
-  "model": "llama-3.3-70b-versatile",
+  "model": "openai/gpt-oss-120b",
   "disclaimer": "This assistant provides general banking information and financial education only. It does not provide binding financial, investment, legal, or tax advice, and cannot execute transactions directly.",
   "suggestedActions": [
     "View Spending Summary",

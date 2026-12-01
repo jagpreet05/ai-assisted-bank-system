@@ -66,7 +66,7 @@ class BankingAssistantControllerTest {
     void chat_WithAuth_Returns200() throws Exception {
         AssistantChatResponse response = new AssistantChatResponse(
                 "You can initiate a transfer in the app.",
-                "llama-3.3-70b-versatile",
+                "openai/gpt-oss-120b",
                 List.of("Go to Transfers", "View Transaction Ledger")
         );
         when(assistantService.processChat(any(), any())).thenReturn(response);
@@ -77,7 +77,7 @@ class BankingAssistantControllerTest {
                         .content("{\"message\":\"How do I transfer money?\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.reply").value("You can initiate a transfer in the app."))
-                .andExpect(jsonPath("$.model").value("llama-3.3-70b-versatile"))
+                .andExpect(jsonPath("$.model").value("openai/gpt-oss-120b"))
                 .andExpect(jsonPath("$.disclaimer").isNotEmpty())
                 .andExpect(jsonPath("$.suggestedActions[0]").value("Go to Transfers"));
     }

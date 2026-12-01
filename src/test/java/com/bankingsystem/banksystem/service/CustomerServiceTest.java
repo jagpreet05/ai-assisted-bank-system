@@ -115,4 +115,35 @@ class CustomerServiceTest {
         assertThat(response.getOnboardingStatus()).isEqualTo(Customer.OnboardingStatus.APPROVED);
         assertThat(customer.getOnboardingStatus()).isEqualTo(Customer.OnboardingStatus.APPROVED);
     }
+
+    @Test
+    @DisplayName("getAllCustomers with null status delegates to findAll")
+    void getAllCustomers_WithoutStatus_DelegatesToFindAll() {
+        Customer c1 = new Customer("User One", "user1@example.com", "hash", null, Customer.OnboardingStatus.PENDING, Customer.Role.CUSTOMER);
+        Customer c2 = new Customer("User Two", "user2@example.com", "hash", null, Customer.OnboardingStatus.APPROVED, Customer.Role.CUSTOMER);
+
+        when(customerRepository.findAll()).thenReturn(java.util.List.of(c1, c2));
+
+        java.util.List<CustomerResponse> responses = customerService.getAllCustomers(null);
+
+        assertThat(responses).hasSize(2);
+        verify(customerRepository).findAll();
+        verify(customerRepository, never()).findByOnboardingStatus(any());
+    }
+
+    @Test
+    @DisplayName("getAllCustomers with status delegates to findByOnboardingStatus")
+    void getAllCustomers_WithStatus_DelegatesToFindByOnboardingStatus() {
+        Customer c1 = new Customer("User One", "user1@example.com", "hash", null, Customer.OnboardingStatus.PENDING, Customer.Role.CUSTOMER);
+
+        when(customerRepository.findByOnboardingStatus(Customer.OnboardingStatus.PENDING)).thenReturn(java.util.List.of(c1));
+
+        java.util.List<CustomerResponse> responses = customerService.getAllCustomers(Customer.OnboardingStatus.PENDING);
+
+        assertThat(responses).hasSize(1);
+        assertThat(responses.get(0).getEmail()).isEqualTo("user1@example.com");
+        verify(customerRepository).findByOnboardingStatus(Customer.OnboardingStatus.PENDING);
+        verify(customerRepository, never()).findAll();
+    }
 }
+

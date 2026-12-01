@@ -21,4 +21,5 @@ com\bankingsystem\banksystem\service\assistant\AssistantContextServiceTest.class
 com\bankingsystem\banksystem\service\AuthServiceTest.class
 com\bankingsystem\banksystem\security\JwtServiceTest.class
 com\bankingsystem\banksystem\service\assistant\AssistantSafetyGuardTest.class
+com\bankingsystem\banksystem\service\assistant\GroqSpringAiLlmClientTest.class
 com\bankingsystem\banksystem\service\TransferServiceTest.class

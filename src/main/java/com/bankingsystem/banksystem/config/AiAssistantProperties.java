@@ -20,14 +20,21 @@ public class AiAssistantProperties {
 
     /**
      * Base URL for the OpenAI-compatible API.
+     * Default for Groq is "https://api.groq.com/openai" because Spring AI
+     * appends the completions path ("/v1/chat/completions") to the base URL.
      */
-    private String baseUrl = "https://api.groq.com/openai/v1";
+    private String baseUrl = "https://api.groq.com/openai";
+
+    /**
+     * Completions endpoint path. Defaults to "/v1/chat/completions".
+     */
+    private String completionsPath = "/v1/chat/completions";
 
     /**
      * Hosted model identifier.
-     * Production recommendation on Groq: llama-3.3-70b-versatile
+     * Production recommendation on Groq: openai/gpt-oss-120b
      */
-    private String model = "llama-3.3-70b-versatile";
+    private String model = "openai/gpt-oss-120b";
 
     /**
      * Upstream HTTP request timeout in seconds.
@@ -58,6 +65,14 @@ public class AiAssistantProperties {
 
     public void setBaseUrl(String baseUrl) {
         this.baseUrl = baseUrl;
+    }
+
+    public String getCompletionsPath() {
+        return completionsPath;
+    }
+
+    public void setCompletionsPath(String completionsPath) {
+        this.completionsPath = completionsPath;
     }
 
     public String getModel() {

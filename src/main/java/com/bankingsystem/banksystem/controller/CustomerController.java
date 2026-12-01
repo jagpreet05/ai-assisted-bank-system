@@ -18,7 +18,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
 
 /**
  * Controller exposing customer registration, profile retrieval, and administrative onboarding.
@@ -105,4 +109,24 @@ public class CustomerController {
         CustomerResponse response = customerService.updateOnboardingStatus(id, request.getStatus());
         return ResponseEntity.ok(response);
     }
+
+    /**
+     * Admin-only endpoint: retrieves customers, optionally filtered by onboarding status.
+     *
+     * @param status optional onboarding status filter (PENDING, APPROVED, REJECTED)
+     * @param principal authenticated user principal
+     * @return 200 OK with list of CustomerResponse
+     */
+    @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<List<CustomerResponse>> getCustomers(
+            @RequestParam(required = false) Customer.OnboardingStatus status,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal != null && principal.getRole() != Customer.Role.ADMIN) {
+            throw new AccessDeniedException("Access denied: only administrators may list customers.");
+        }
+        List<CustomerResponse> customers = customerService.getAllCustomers(status);
+        return ResponseEntity.ok(customers);
+    }
 }
+

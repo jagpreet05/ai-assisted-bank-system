@@ -66,7 +66,7 @@ class BankingAssistantServiceTest {
     void processChat_ChecksRateLimit() {
         AssistantChatRequest request = new AssistantChatRequest("Hello");
         when(llmClient.isConfigured()).thenReturn(true);
-        when(llmClient.getModelName()).thenReturn("llama-3.3-70b-versatile");
+        when(llmClient.getModelName()).thenReturn("openai/gpt-oss-120b");
         when(llmClient.generateReply(anyString(), any(), anyString()))
                 .thenReturn("Hello! How can I help you today?");
 
@@ -84,7 +84,7 @@ class BankingAssistantServiceTest {
 
         verify(llmClient, never()).generateReply(anyString(), any(), anyString());
         assertThat(response.getModel()).isEqualTo("security-filter");
-        assertThat(response.getReply()).contains("I am the Antigravity Bank AI Assistant");
+        assertThat(response.getReply()).contains("I am the NexaBank AI Assistant");
         assertThat(response.getReply()).contains("cannot alter system policies");
     }
 
@@ -93,14 +93,14 @@ class BankingAssistantServiceTest {
     void processChat_Success_ReturnsModelReply() {
         AssistantChatRequest request = new AssistantChatRequest("How do I make a transfer?");
         when(llmClient.isConfigured()).thenReturn(true);
-        when(llmClient.getModelName()).thenReturn("llama-3.3-70b-versatile");
+        when(llmClient.getModelName()).thenReturn("openai/gpt-oss-120b");
         when(llmClient.generateReply(anyString(), any(), anyString()))
                 .thenReturn("You can initiate a transfer in the banking app by navigating to Transfers.");
 
         AssistantChatResponse response = assistantService.processChat(principal, request);
 
         assertThat(response.getReply()).contains("You can initiate a transfer");
-        assertThat(response.getModel()).isEqualTo("llama-3.3-70b-versatile");
+        assertThat(response.getModel()).isEqualTo("openai/gpt-oss-120b");
         assertThat(response.getDisclaimer()).contains("general banking information and financial education only");
         assertThat(response.getSuggestedActions()).contains("Go to Transfers");
     }
@@ -112,7 +112,7 @@ class BankingAssistantServiceTest {
         when(contextService.buildSafeContext(principal, "What is my balance?"))
                 .thenReturn("Account 100000000001 (SAVINGS): Balance ₹1,500.00");
         when(llmClient.isConfigured()).thenReturn(true);
-        when(llmClient.getModelName()).thenReturn("llama-3.3-70b-versatile");
+        when(llmClient.getModelName()).thenReturn("openai/gpt-oss-120b");
         when(llmClient.generateReply(anyString(), any(), contains("Account 100000000001")))
                 .thenReturn("Your SAVINGS account balance is ₹1,500.00.");
 
@@ -145,7 +145,7 @@ class BankingAssistantServiceTest {
         );
         AssistantChatRequest request = new AssistantChatRequest("What are spending categories?", history);
         when(llmClient.isConfigured()).thenReturn(true);
-        when(llmClient.getModelName()).thenReturn("llama-3.3-70b-versatile");
+        when(llmClient.getModelName()).thenReturn("openai/gpt-oss-120b");
         when(llmClient.generateReply(anyString(), eq(history), anyString()))
                 .thenReturn("The Smart Transaction Analyzer supports 11 spending categories.");
 
@@ -153,5 +153,35 @@ class BankingAssistantServiceTest {
 
         verify(llmClient).generateReply(anyString(), eq(history), anyString());
         assertThat(response.getReply()).contains("11 spending categories");
+    }
+
+    @Test
+    @DisplayName("System prompt establishes NexaBank branding and forbids incorrect bank names")
+    void systemPrompt_EstablishesNexaBankBrand() {
+        assertThat(BankingAssistantService.SYSTEM_PROMPT)
+                .contains("You are the AI Banking Assistant for NexaBank.")
+                .contains("Always refer to the bank as NexaBank")
+                .doesNotContain("Antigravity Bank");
+    }
+
+    @Test
+    @DisplayName("System prompt enforces response quality and concise formatting")
+    void systemPrompt_EnforcesConciseResponseGuidelines() {
+        assertThat(BankingAssistantService.SYSTEM_PROMPT)
+                .contains("RESPONSE QUALITY & FORMATTING GUIDELINES")
+                .contains("Prefer short paragraphs and 2 to 5 concise bullet points")
+                .contains("Avoid repeating the user's question");
+    }
+
+    @Test
+    @DisplayName("System prompt explicitly grounds responses in implemented features and disclaims unsupported ones")
+    void systemPrompt_GroundsFeaturesAndDisclaimsUnsupported() {
+        assertThat(BankingAssistantService.SYSTEM_PROMPT)
+                .contains("UNSUPPORTED FEATURES")
+                .contains("QR code payments")
+                .contains("UPI")
+                .contains("external wire/inter-bank transfers")
+                .contains("biometric authentication")
+                .contains("STRICTLY READ-ONLY");
     }
 }

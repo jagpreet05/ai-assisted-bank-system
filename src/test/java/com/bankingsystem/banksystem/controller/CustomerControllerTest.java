@@ -236,4 +236,36 @@ class CustomerControllerTest {
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.status").value(403));
     }
+
+    @Test
+    @DisplayName("GET /api/customers returns 200 OK with list of customers for ADMIN")
+    void getCustomers_AdminAllowed_Returns200() throws Exception {
+        CustomerResponse c1 = new CustomerResponse(
+                1L, "Emma Watson", "emma@example.com", "1234567890",
+                Customer.OnboardingStatus.PENDING, Customer.Role.CUSTOMER, Instant.now(), Instant.now()
+        );
+        CustomerResponse c2 = new CustomerResponse(
+                2L, "John Doe", "john@example.com", "9876543210",
+                Customer.OnboardingStatus.APPROVED, Customer.Role.CUSTOMER, Instant.now(), Instant.now()
+        );
+
+        when(customerService.getAllCustomers(null)).thenReturn(java.util.List.of(c1, c2));
+
+        mockMvc.perform(get("/api/customers")
+                        .with(user(adminPrincipal)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].customerId").value(1))
+                .andExpect(jsonPath("$[1].customerId").value(2));
+    }
+
+    @Test
+    @DisplayName("GET /api/customers returns 403 Forbidden for regular CUSTOMER")
+    void getCustomers_CustomerForbidden_Returns403() throws Exception {
+        mockMvc.perform(get("/api/customers")
+                        .with(user(customerPrincipal)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403));
+    }
 }
+

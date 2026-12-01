@@ -55,9 +55,27 @@ public class GroqSpringAiLlmClient implements BankingAssistantLlmClient {
             RestClient.Builder restClientBuilder = RestClient.builder()
                     .requestFactory(requestFactory);
 
+            String baseUrl = properties.getBaseUrl();
+            String completionsPath = properties.getCompletionsPath();
+            if (completionsPath == null || completionsPath.isBlank()) {
+                completionsPath = "/v1/chat/completions";
+            }
+
+            // Guard against duplicate "/v1" if baseUrl was configured with a trailing "/v1"
+            if (baseUrl != null) {
+                baseUrl = baseUrl.trim();
+                if (baseUrl.endsWith("/")) {
+                    baseUrl = baseUrl.substring(0, baseUrl.length() - 1);
+                }
+                if (baseUrl.endsWith("/v1") && completionsPath.startsWith("/v1")) {
+                    baseUrl = baseUrl.substring(0, baseUrl.length() - 3);
+                }
+            }
+
             OpenAiApi openAiApi = OpenAiApi.builder()
-                    .baseUrl(properties.getBaseUrl())
+                    .baseUrl(baseUrl)
                     .apiKey(properties.getApiKey())
+                    .completionsPath(completionsPath)
                     .restClientBuilder(restClientBuilder)
                     .build();
 

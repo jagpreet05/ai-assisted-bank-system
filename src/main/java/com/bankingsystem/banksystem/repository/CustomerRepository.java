@@ -27,4 +27,13 @@ public interface CustomerRepository extends JpaRepository<Customer, Long> {
      * @return true if an existing customer has this email
      */
     boolean existsByEmail(String email);
+
+    /**
+     * Finds customers filtered by onboarding status.
+     *
+     * @param onboardingStatus target onboarding status
+     * @return list of matching customers
+     */
+    java.util.List<Customer> findByOnboardingStatus(Customer.OnboardingStatus onboardingStatus);
 }
+

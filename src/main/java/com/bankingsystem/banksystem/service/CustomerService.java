@@ -10,6 +10,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -90,6 +91,26 @@ public class CustomerService {
         Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found with id: " + customerId));
         return CustomerResponse.fromEntity(customer);
+    }
+
+    /**
+     * Lists all customers, optionally filtered by onboarding status.
+     * Restricted to administrative workflows.
+     *
+     * @param status optional filter for onboarding status
+     * @return list of matching CustomerResponse objects
+     */
+    @Transactional(readOnly = true)
+    public List<CustomerResponse> getAllCustomers(Customer.OnboardingStatus status) {
+        List<Customer> customers;
+        if (status != null) {
+            customers = customerRepository.findByOnboardingStatus(status);
+        } else {
+            customers = customerRepository.findAll();
+        }
+        return customers.stream()
+                .map(CustomerResponse::fromEntity)
+                .toList();
     }
 
     /**

@@ -59,3 +59,13 @@ application-prod.yml
 
 # ----- Maven wrapper (keep the jar, ignore OS-specific scripts if generated) -----
 # mvnw and mvnw.cmd are safe to commit -- they help others build without Maven installed
+
+# ----- Frontend (React / Vite) -----
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+frontend/.env.*.local
+node_modules/
+dist/
+
