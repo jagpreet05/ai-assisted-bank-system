@@ -27,9 +27,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * Spring Security configuration for stateless REST APIs with JWT bearer authentication.
- */
+
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity

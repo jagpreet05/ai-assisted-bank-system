@@ -22,21 +22,7 @@ import java.math.RoundingMode;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Service managing money transfer operations with strict concurrency control and money safety.
- *
- * <p>Enforces:
- * <ul>
- *   <li>Customer identity derived strictly from verified JWT {@link UserPrincipal}.</li>
- *   <li>Amount strictly greater than zero with maximum 2 decimal places.</li>
- *   <li>Sender and recipient account existence, distinctness, and eligibility (ACTIVE status).</li>
- *   <li>Customer ownership of sending account (or ADMIN privilege).</li>
- *   <li>Sender and recipient customer onboarding approval (APPROVED status).</li>
- *   <li>Sufficient balance verification.</li>
- *   <li>Pessimistic row locking in consistent ascending account ID order to eliminate database deadlocks.</li>
- *   <li>Atomic debit, credit, and immutable ledger persistence under {@code @Transactional}.</li>
- * </ul>
- */
+
 @Service
 public class TransferService {
 

@@ -13,9 +13,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Service managing customer onboarding, registration, and status workflows.
- */
 @Service
 public class CustomerService {
 

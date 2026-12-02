@@ -30,34 +30,6 @@ import java.time.ZoneOffset;
 import java.util.*;
 import java.util.stream.Collectors;
 
-/**
- * Service powering the Smart Transaction Analyzer (Milestone 4).
- *
- * <h2>Read-only Contract</h2>
- * <p>This service never writes to or modifies any ledger record, account balance, or customer data.
- * All analysis is derived from the existing {@code transactions} table via read-only queries.
- *
- * <h2>Ownership Enforcement</h2>
- * <p>All methods derive the customer identity exclusively from the {@link UserPrincipal} JWT principal.
- * Customers may only view their own transactions. ADMIN users use the same endpoints but are
- * restricted to their own data via the same principal-based lookup (admin-specific bulk views
- * are not exposed to prevent leaking all customers' financial data).
- *
- * <h2>Accounting Semantics</h2>
- * <ul>
- *   <li><b>Outgoing</b>: transactions where the customer's account is the {@code sourceAccount}.
- *       Only TRANSFER-type qualify; DEPOSIT and WELCOME_BONUS have no source account.</li>
- *   <li><b>Incoming</b>: transactions where the customer's account is the {@code destinationAccount},
- *       regardless of type. This includes transfers from others, admin deposits, and welcome bonuses.</li>
- *   <li><b>categoryTotals</b>: outgoing spend grouped by category, plus an INCOME bucket for all incoming.</li>
- *   <li><b>monthlyTotals</b>: outgoing spend grouped by UTC calendar month (YYYY-MM).</li>
- * </ul>
- *
- * <h2>Date Boundaries</h2>
- * <p>Date parameters are interpreted in UTC. A {@code startDate} of {@code 2024-01-01} becomes
- * {@code 2024-01-01T00:00:00Z} (inclusive). An {@code endDate} of {@code 2024-01-31} becomes
- * {@code 2024-01-31T23:59:59.999999999Z} (inclusive). Omitting a date means no bound on that side.
- */
 @Service
 public class TransactionAnalyzerService {
 
