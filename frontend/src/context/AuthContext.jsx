@@ -17,16 +17,38 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);       // { customerId, email, role, onboardingStatus, fullName }
   const [loading, setLoading] = useState(true); // true while checking stored token
 
-  // Rehydrate session from localStorage on mount and discard expired/malformed tokens
+  // Rehydrate session from localStorage on mount and sync fresh profile from backend
   useEffect(() => {
+    let active = true;
     const stored = getUserInfo();
     const token = getToken();
     if (stored && token && !isTokenExpired(token)) {
       setUser(stored);
-    } else if (stored || token) {
-      clearAuth();
+      setLoading(false);
+      customersApi.getMe()
+        .then((profile) => {
+          if (!active || !profile) return;
+          const synced = {
+            ...stored,
+            customerId: profile.customerId ?? stored.customerId,
+            email: profile.email ?? stored.email,
+            role: profile.role ?? stored.role,
+            onboardingStatus: profile.onboardingStatus ?? stored.onboardingStatus,
+            fullName: profile.fullName ?? stored.fullName,
+          };
+          setUserInfo(synced);
+          setUser(synced);
+        })
+        .catch(() => {
+          // 401 is handled globally by UNAUTHORIZED_EVENT; ignore transient network errors
+        });
+    } else {
+      if (stored || token) {
+        clearAuth();
+      }
+      setLoading(false);
     }
-    setLoading(false);
+    return () => { active = false; };
   }, []);
 
   // Clear session state if an authenticated API request receives 401 Unauthorized

@@ -14,7 +14,11 @@ import {
 import { formatCurrency } from '../../utils/currency.js';
 
 function formatDate(ts) {
-  return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  if (!ts) return '—';
+  const d = new Date(ts);
+  return Number.isNaN(d.getTime())
+    ? '—'
+    : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 function QuickAction({ to, icon: Icon, label, color = 'blue' }) {
@@ -153,15 +157,18 @@ export default function DashboardPage() {
                 </thead>
                 <tbody>
                   {transactions.map((tx) => {
-                    const isIncoming = tx.transactionType === 'DEPOSIT' || tx.transactionType === 'TRANSFER_IN' || tx.transactionType === 'WELCOME_BONUS';
+                    const isIncoming = tx.direction === 'INCOMING' || tx.transactionType === 'DEPOSIT' || tx.transactionType === 'TRANSFER_IN' || tx.transactionType === 'WELCOME_BONUS';
+                    const badgeType = tx.transactionType === 'TRANSFER'
+                      ? (isIncoming ? 'TRANSFER_IN' : 'TRANSFER_OUT')
+                      : tx.transactionType;
                     return (
                       <tr key={tx.transactionId}>
-                        <td><Badge variant={transactionTypeBadge(tx.transactionType)}>{tx.transactionType?.replace('_', ' ')}</Badge></td>
+                        <td><Badge variant={transactionTypeBadge(badgeType)}>{tx.transactionType?.replace('_', ' ')}</Badge></td>
                         <td className="max-w-[160px] truncate">{tx.description || '—'}</td>
                         <td className={`text-right font-mono font-semibold ${isIncoming ? 'text-emerald-400' : 'text-rose-400'}`}>
                           {isIncoming ? '+' : '-'}{formatCurrency(Math.abs(tx.amount))}
                         </td>
-                        <td className="text-slate-400 text-xs">{formatDate(tx.transactionDate)}</td>
+                        <td className="text-slate-400 text-xs">{formatDate(tx.createdAt ?? tx.transactionDate)}</td>
                       </tr>
                     );
                   })}

@@ -7,13 +7,14 @@ import { Calendar, RefreshCw } from 'lucide-react';
 import Button from '../../components/ui/Button.jsx';
 import Input from '../../components/ui/Input.jsx';
 import Alert from '../../components/ui/Alert.jsx';
-
-function formatCurrency(amount) {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount ?? 0);
-}
+import { formatCurrency } from '../../utils/currency.js';
 
 function formatDate(ts) {
-  return new Date(ts).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  if (!ts) return '—';
+  const d = new Date(ts);
+  return Number.isNaN(d.getTime())
+    ? '—'
+    : d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
 export default function TransactionsPage() {
@@ -119,15 +120,18 @@ export default function TransactionsPage() {
               </thead>
               <tbody>
                 {transactions.map((tx) => {
-                  const incoming = tx.transactionType === 'DEPOSIT' || tx.transactionType === 'TRANSFER_IN' || tx.transactionType === 'WELCOME_BONUS';
+                  const incoming = tx.direction === 'INCOMING' || tx.transactionType === 'DEPOSIT' || tx.transactionType === 'TRANSFER_IN' || tx.transactionType === 'WELCOME_BONUS';
+                  const badgeType = tx.transactionType === 'TRANSFER'
+                    ? (incoming ? 'TRANSFER_IN' : 'TRANSFER_OUT')
+                    : tx.transactionType;
                   return (
                     <tr key={tx.transactionId}>
-                      <td><Badge variant={transactionTypeBadge(tx.transactionType)}>{tx.transactionType?.replace('_', ' ')}</Badge></td>
+                      <td><Badge variant={transactionTypeBadge(badgeType)}>{tx.transactionType?.replace('_', ' ')}</Badge></td>
                       <td className="max-w-[200px] truncate">{tx.description || '—'}</td>
                       <td className={`text-right font-mono font-semibold ${incoming ? 'text-emerald-400' : 'text-rose-400'}`}>
                         {incoming ? '+' : '-'}{formatCurrency(Math.abs(tx.amount))}
                       </td>
-                      <td className="text-slate-400 text-sm">{formatDate(tx.transactionDate)}</td>
+                      <td className="text-slate-400 text-sm">{formatDate(tx.createdAt ?? tx.transactionDate)}</td>
                     </tr>
                   );
                 })}

@@ -115,9 +115,13 @@ export async function apiFetch(path, options = {}) {
       clearAuth();
       window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
     }
-    const error = new Error(
-      body?.message || body?.error || `HTTP ${response.status}: ${response.statusText}`
-    );
+    const fieldErrors = body?.errors && typeof body.errors === 'object'
+      ? Object.values(body.errors).filter(Boolean).join(' • ')
+      : '';
+    const message = fieldErrors
+      ? `${body?.message || 'Validation failed'}: ${fieldErrors}`
+      : (body?.message || body?.error || `HTTP ${response.status}: ${response.statusText}`);
+    const error = new Error(message);
     error.status = response.status;
     error.body = body;
     throw error;
